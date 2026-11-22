@@ -1,6 +1,8 @@
 import argparse
 from calc import series
 from calc import integration
+from calc import arrays
+from calc import sorting
 def build_parser():
     parser=argparse.ArgumentParser(
         prog="mathtool",
@@ -28,5 +30,22 @@ def build_parser():
     p.add_argument("--from", dest="start", type=float, required=True, help="Нижний предел")
     p.add_argument("--to", dest="end", type=float, required=True, help="Верхний предел (выше нижнего)")
     p.add_argument("--steps", type=int, required=True, help="Число прямоугольников (1...100000)")
+
+    p = commands.add_parser("fill", allow_abbrev=False, help="Создание случайного массива")
+    p.add_argument("-c", "--count", type=int, required=True, help="Количество элементов")
+    p.add_argument("--min", type=int, default=arrays.MIN_VALUE, help="Минимальное значение")
+    p.add_argument("--max", type=int, default=arrays.MAX_VALUE, help="Максимальное значение")
+    p.add_argument("--seed", type=int, help="Начальное значение генератора")
+    p.add_argument("-o", "--output", help="Файл для массива")
+
+    p = commands.add_parser("sort", allow_abbrev=False, help="Сортировка массива")
+    p.add_argument("-m", "--method", required=True, choices=sorted(sorting.METHODS), help="Метод сортировки")
+    p.add_argument("--order", choices=["asc", "desc"], default="asc", help="Направление сортировки")
+    p.add_argument("-i", "--input", help="Файл с массивом")
+    p.add_argument("-o", "--output", help="Файл для отсортированного массива")
+
+    p = commands.add_parser("search", allow_abbrev=False, help="Двоичный поиск")
+    p.add_argument("-v", "--value", type=int, required=True, help="Искомое значение")
+    p.add_argument("-i", "--input", help="Файл с массивом")
 
     return parser

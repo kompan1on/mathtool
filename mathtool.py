@@ -4,6 +4,9 @@ from cli import build_parser
 from calc import stats
 from calc import series
 from calc import integration
+import time
+from calc import arrays
+from calc import sorting
 
 def hand_solve(args):
     given = [args.a, args.b, args.c]
@@ -45,6 +48,111 @@ def read_num(source):
             except ValueError:
                 raise ValueError(f"{word} не является числом")
     return values
+
+def read_array(path):
+    """Читает массив из файла или с клавиатуры."""
+
+    if path is not None:
+        try:
+            with open(path, encoding="utf-8-sig") as handle:
+                text = handle.read()
+        except OSError:
+            raise OSError(f"Файл {path} не открывается")
+    else:
+        print("Введите целые числа через пробел или запятую. Для завершения нажмите Enter на пустой строке.", file=sys.stderr, flush=True)
+        lines = []
+        while True:
+            try:
+                line = input()
+            except EOFError:
+                break
+            if line.strip() == "":
+                break
+            lines.append(line)
+        text = " ".join(lines)
+    text = text.replace(",", " ")
+    words = text.split()
+    values = []
+    for word in words:
+        try:
+            values.append(int(word))
+        except ValueError:
+            raise ValueError(f"{word} не является целым числом")
+    arrays.check_values(values)
+
+    return values
+
+
+def write_array(values, path):
+    """Записывает массив в файл."""
+
+    try:
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(" ".join(str(x) for x in values) + "\n")
+    except OSError:
+        raise OSError(f"Файл {path} не записывается")
+
+def hand_fill(args):
+    """Создаёт и выводит или сохраняет случайный массив."""
+
+    values = arrays.fill(
+        args.count,
+        args.min,
+        args.max,
+        args.seed
+    )
+    if args.output is None:
+        print(" ".join(str(x) for x in values))
+    else:
+        write_array(values, args.output)
+        print(f"Записано элементов: {len(values)} в файл {args.output}")
+
+    return 0
+def measure(name, function, parameters):
+    """Измеряет время выполнения расчётной операции."""
+    start = time.perf_counter()
+    result = function(*parameters)
+    elapsed = time.perf_counter() - start
+    print(f"Время операции {name}: {elapsed:.6f} с", file=sys.stderr)
+    return result
+
+def hand_sort(args):
+    """Сортирует массив выбранным методом."""
+
+    values = read_array(args.input)
+    method = sorting.METHODS[args.method]
+    descending = args.order == "desc"
+    measure(
+        f"sort ({args.method})",
+        method,
+        [values, descending]
+    )
+
+    if args.output is None:
+        print(" ".join(str(x) for x in values))
+        print("Массив отсортирован.")
+    else:
+        write_array(values, args.output)
+        print(f"Записано элементов: {len(values)} в файл {args.output}")
+        print("Массив отсортирован.")
+    return 0
+
+def hand_search(args):
+    """Выполняет двоичный поиск в отсортированном массиве."""
+
+    if abs(args.value) > arrays.MAX_SEARCH:
+        raise ValueError(f"искомое значение по модулю больше {arrays.MAX_SEARCH}")
+    values = read_array(args.input)
+    for i in range(len(values) - 1):
+        if values[i] > values[i + 1]:
+            raise ValueError("массив не упорядочен по возрастанию")
+    index = arrays.binary_search(values, args.value)
+
+    if index is None:
+        print(f"Значение {args.value} не найдено.")
+        return 1
+    print(f"Значение {args.value} имеет элемент с индексом {index + 1}.")
+    return 0
 
 def hand_stats(args):
     if args.input is not None:
@@ -88,10 +196,13 @@ def hand_integrate(args):
     return 0
 
 HANDLERS = {
-    "solve": hand_solve,
-    "stats": hand_stats,
-    "series": hand_series,
-    "integrate": hand_integrate
+   "solve": hand_solve,
+   "stats": hand_stats,
+   "series": hand_series,
+   "integrate": hand_integrate,
+   "fill": hand_fill,
+   "sort": hand_sort,
+   "search": hand_search
 }
 def main(argv):
     parser = build_parser()
