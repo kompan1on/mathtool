@@ -7,7 +7,7 @@ def stats_check(values):
     if len(values) == 0:
         raise ValueError("Пустая последовательность")
     if len(values) > MAX_COUNT:
-        raise ValueError(f"Чесел больше чем {MAX_COUNT}")
+        raise ValueError(f"чисел больше {MAX_COUNT}")
     for value in values:
         if not math.isfinite(value):
             raise ValueError(f"{value} не является конечным числом")
