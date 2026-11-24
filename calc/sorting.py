@@ -161,3 +161,36 @@ def merge(values, descending=False):
 
 
 METHODS["merge"] = merge
+
+
+def sift(values, i, size, descending):
+    while 2 * i + 1 < size:
+        best = i
+        left = 2 * i + 1
+        right = left + 1
+
+        if not_in_order(values[left], values[best], descending):
+            best = left
+        if right < size and not_in_order(values[right], values[best], descending):
+            best = right
+
+        if best == i:
+            break
+        values[i], values[best] = values[best], values[i]
+        i = best
+
+
+def heap(values, descending=False):
+    """Пирамидальная сортировка."""
+
+    n = len(values)
+
+    for i in range(n // 2 - 1, -1, -1):
+        sift(values, i, n, descending)
+
+    for end in range(n - 1, 0, -1):
+        values[0], values[end] = values[end], values[0]
+        sift(values, 0, end, descending)
+
+
+METHODS["heap"] = heap
