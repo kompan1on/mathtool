@@ -92,3 +92,38 @@ def counting(values, descending=False):
 
 
 METHODS["counting"] = counting
+
+
+def quick_part(values, left, right, descending):
+    while left < right:
+        pivot = values[(left + right) // 2]
+        i = left
+        j = right
+
+        while i <= j:
+            while not_in_order(pivot, values[i], descending):
+                i += 1
+            while not_in_order(values[j], pivot, descending):
+                j -= 1
+
+            if i <= j:
+                values[i], values[j] = values[j], values[i]
+                i += 1
+                j -= 1
+
+        # Меньшую часть сортируем рекурсивно, большую оставляем для цикла.
+        if j - left < right - i:
+            quick_part(values, left, j, descending)
+            left = i
+        else:
+            quick_part(values, i, right, descending)
+            right = j
+
+
+def quick(values, descending=False):
+    """Быстрая сортировка Хоара."""
+
+    quick_part(values, 0, len(values) - 1, descending)
+
+
+METHODS["quick"] = quick
