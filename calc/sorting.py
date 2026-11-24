@@ -127,3 +127,37 @@ def quick(values, descending=False):
 
 
 METHODS["quick"] = quick
+
+
+def merge_part(values, left, right, descending):
+    if left >= right:
+        return
+
+    middle = (left + right) // 2
+    merge_part(values, left, middle, descending)
+    merge_part(values, middle + 1, right, descending)
+
+    result = []
+    i = left
+    j = middle + 1
+
+    while i <= middle and j <= right:
+        if not_in_order(values[i], values[j], descending):
+            result.append(values[j])
+            j += 1
+        else:
+            result.append(values[i])
+            i += 1
+
+    result.extend(values[i:middle + 1])
+    result.extend(values[j:right + 1])
+    values[left:right + 1] = result
+
+
+def merge(values, descending=False):
+    """Сортировка слиянием."""
+
+    merge_part(values, 0, len(values) - 1, descending)
+
+
+METHODS["merge"] = merge
