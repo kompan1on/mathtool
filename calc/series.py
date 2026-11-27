@@ -26,7 +26,7 @@ def term_sqplus(n):
 
 FORMULAS = {
     "third": (term_third, "S = 1/3 - 1/6 + 1/9 - 1/12 + ..."),
-    "sqplus": (term_sqplus, "S = 1/(1^2+1) - 1/(2^2+1) + 1/(3^2+1) - ...")
+    "sqplus": (term_sqplus, "S = 1/(1^2+1) - 1/(2^2+1) + 1/(3^2+1) - ..."),
 
 }
 
